@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bé Thám Hiểm Kho Báu Chữ Cái E Ê</title>
+    <!-- Sử dụng phông chữ Quicksand siêu dễ thương, bo tròn phù hợp cho trẻ mầm non -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Sử dụng thư viện Tailwind CSS cho giao diện hiện đại -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Thư viện Confetti để tung hoa giấy ăn mừng rực rỡ -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fef9c3 0%, #bbf7d0 100%);
+            touch-action: manipulation;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        
+        /* Hiệu ứng mây trôi bồng bềnh tự nhiên */
+        @keyframes floatCloud {
+            0% { transform: translateX(-10%); }
+            50% { transform: translateX(110%); }
+            100% { transform: translateX(-10%); }
+        }
+        .cloud-anim-1 {
+            animation: floatCloud 45s linear infinite;
+        }
+        .cloud-anim-2 {
+            animation: floatCloud 60s linear infinite;
+            animation-delay: -15s;
+        }
+
+        /* Rung nhẹ khi bé chọn sai chữ cái */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+            20%, 40%, 60%, 80% { transform: translateX(8px); }
+        }
+        .shake-effect {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        /* Hiệu ứng xé giấy độc đáo chia đôi túi quà sang hai bên */
+        @keyframes ripLeft {
+            0% { transform: translateX(0) rotate(0); opacity: 1; }
+            100% { transform: translateX(-120px) translateY(50px) rotate(-45deg); opacity: 0; }
+        }
+        @keyframes ripRight {
+            0% { transform: translateX(0) rotate(0); opacity: 1; }
+            100% { transform: translateX(120px) translateY(50px) rotate(45deg); opacity: 0; }
+        }
+        .tear-left {
+            animation: ripLeft 0.8s forwards cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .tear-right {
+            animation: ripRight 0.8s forwards cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Hiệu ứng chữ cái óng ánh tỏa sáng khi xuất hiện */
+        @keyframes letterReveal {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            70% { transform: scale(1.3) rotate(10deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        .reveal-anim {
+            animation: letterReveal 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Hiệu ứng vẫy tay của chú thỏ hướng dẫn */
+        @keyframes rabbitWave {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+        .rabbit-bounce {
+            animation: rabbitWave 3s ease-in-out infinite;
+        }
+
+        /* Ngôi sao lấp lánh xung quanh */
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .sparkle-star {
+            animation: sparkle 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 relative overflow-hidden">
+
+    <!-- Khung cảnh mây trôi ngộ nghĩnh phía sau -->
+    <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        <svg class="absolute top-10 left-0 w-32 h-20 opacity-40 cloud-anim-1 text-white fill-current" viewBox="0 0 100 100">
+            <path d="M 20,40 A 15,15 0 0,1 50,30 A 18,18 0 0,1 80,42 A 12,12 0 0,1 90,60 A 15,15 0 0,1 15,60 A 10,10 0 0,1 20,40" />
+        </svg>
+        <svg class="absolute top-32 left-0 w-48 h-28 opacity-30 cloud-anim-2 text-white fill-current" viewBox="0 0 100 100">
+            <path d="M 20,40 A 15,15 0 0,1 50,30 A 18,18 0 0,1 80,42 A 12,12 0 0,1 90,60 A 15,15 0 0,1 15,60 A 10,10 0 0,1 20,40" />
+        </svg>
+    </div>
+
+    <!-- Màn hình chào mừng (Start Screen) -->
+    <div id="start-screen" class="fixed inset-0 bg-gradient-to-br from-[#fed7aa] via-[#fef08a] to-[#bfdbfe] z-50 flex flex-col items-center justify-center p-6 text-center">
+        <div class="bg-white rounded-[32px] p-8 max-w-lg w-full shadow-[0_16px_0_0_#d97706] border-4 border-[#fbbf24] transform scale-100 transition-all duration-300">
+            <div class="flex justify-center mb-4">
+                <!-- Chú thỏ con thám hiểm dễ thương bằng SVG -->
+                <svg class="w-32 h-32 rabbit-bounce" viewBox="0 0 100 100">
+                    <ellipse cx="50" cy="65" rx="25" ry="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                    <!-- Tai thỏ -->
+                    <path d="M 38,48 C 30,10 42,10 42,46" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M 38,48 C 34,20 40,20 40,46" fill="#fbcfe8" />
+                    <path d="M 62,48 C 70,10 58,10 58,46" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M 62,48 C 66,20 60,20 60,46" fill="#fbcfe8" />
+                    <!-- Đầu thỏ -->
+                    <circle cx="50" cy="50" r="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+                    <!-- Mắt thỏ -->
+                    <circle cx="43" cy="46" r="3" fill="#1e293b"/>
+                    <circle cx="57" cy="46" r="3" fill="#1e293b"/>
+                    <!-- Má hồng -->
+                    <circle cx="38" cy="54" r="3" fill="#fda4af" />
+                    <circle cx="62" cy="54" r="3" fill="#fda4af" />
+                    <!-- Mũ thám hiểm của thỏ -->
+                    <path d="M 30,42 Q 50,34 70,42 L 72,46 Q 50,42 28,46 Z" fill="#eab308" stroke="#ca8a04" stroke-width="2"/>
+                    <path d="M 34,42 Q 50,22 66,42 Z" fill="#eab308" stroke="#ca8a04" stroke-width="2" />
+                    <!-- Mũi miệng -->
+                    <polygon points="48,52 52,52 50,55" fill="#f43f5e" />
+                    <path d="M 47,57 Q 50,59 53,57" stroke="#475569" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-[#d97706] mb-4 leading-tight">
+                BÉ THÁM HIỂM KHO BÁU CHỮ CÁI <span class="text-[#ef4444]">E</span> - <span class="text-[#3b82f6]">Ê</span>
+            </h1>
+            <p class="text-[#475569] text-base md:text-lg font-medium mb-6">
+                Chào mừng bé yêu! Hãy cùng chú Thỏ Thám Hiểm tìm kiếm các túi quà bí mật có chứa chữ cái <strong class="text-rose-500 text-xl">e</strong> và <strong class="text-blue-500 text-xl">ê</strong> nhé!
+            </p>
+            <button onclick="startGame()" class="bg-[#22c55e] hover:bg-[#16a34a] hover:scale-105 active:scale-95 text-white font-black text-2xl px-10 py-5 rounded-full border-b-8 border-[#15803d] shadow-lg transition-all duration-200">
+                BẮT ĐẦU CHƠI!
+            </button>
+        </div>
+    </div>
+
+    <!-- Thanh điều hướng và hiển thị điểm của trò chơi -->
+    <header class="w-full max-w-4xl bg-white/90 backdrop-blur rounded-[24px] p-4 md:p-6 shadow-md flex flex-wrap items-center justify-between gap-4 z-10 border-2 border-green-200">
+        <div class="flex items-center gap-3">
+            <div class="bg-amber-100 p-2 rounded-full">
+                <!-- Icon kho báu sinh động -->
+                <svg class="w-8 h-8 text-amber-500" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 6H5a3 3 0 0 0-3 3v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3zm0 2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h14zm-7 8a5 5 0 0 0-5 5v1h10v-1a5 5 0 0 0-5-5z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-black text-amber-700 leading-tight">Mở Túi Tìm Chữ E, Ê</h1>
+                <p class="text-xs md:text-sm font-semibold text-slate-500">Giúp bé vui học phát âm chữ cái</p>
+            </div>
+        </div>
+
+        <!-- Chỉ số tiến trình của bé -->
+        <div class="flex items-center gap-4">
+            <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl px-4 py-2 flex items-center gap-2">
+                <span class="text-lg font-bold text-amber-800">Đã tìm:</span>
+                <span id="score-counter" class="text-2xl font-black text-rose-600 bg-white px-3 py-0.5 rounded-lg">0 / 4</span>
+            </div>
+
+            <!-- Nút bật tắt âm thanh tự chế -->
+            <button id="audio-toggle-btn" onclick="toggleAudio()" class="bg-sky-100 hover:bg-sky-200 text-sky-700 p-3 rounded-2xl transition duration-150 border-2 border-sky-300" title="Bật/Tắt Nhạc Nền">
+                <svg id="audio-icon-on" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M12 18.75V5.25L7.75 9H4.5A1.5 1.5 0 003 10.5v3a1.5 1.5 0 001.5 1.5h3.25L12 18.75z" />
+                </svg>
+                <svg id="audio-icon-off" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6L4.5 9H1.5A1.5 1.5 0 000 10.5v3A1.5 1.5 0 001.5 15h3L9 18.25V5.75z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sân chơi chính với các túi quà bí mật -->
+    <main class="w-full max-w-4xl my-auto py-6 z-10 flex flex-col md:flex-row items-center gap-6 justify-center">
+        <!-- Chú thỏ dẫn đường và biểu lộ cảm xúc bên trái -->
+        <div class="hidden md:flex flex-col items-center bg-white/80 p-5 rounded-[24px] border-2 border-green-300 shadow-sm w-48 text-center shrink-0 select-none">
+            <svg class="w-24 h-24 rabbit-bounce mb-3" viewBox="0 0 100 100" id="rabbit-guide">
+                <!-- Body -->
+                <ellipse cx="50" cy="65" rx="23" ry="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                <circle cx="50" cy="48" r="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+                <!-- Ears -->
+                <path d="M 38,44 Q 30,10 42,42" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+                <path d="M 38,44 Q 34,20 40,42" fill="#fbcfe8" />
+                <path d="M 62,44 Q 70,10 58,42" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+                <path d="M 62,44 Q 66,20 60,42" fill="#fbcfe8" />
+                <!-- Mascot's eyes (dynamic through JS, default happy) -->
+                <g id="rabbit-eyes">
+                    <circle cx="44" cy="45" r="2.5" fill="#1e293b"/>
+                    <circle cx="56" cy="45" r="2.5" fill="#1e293b"/>
+                </g>
+                <!-- Mouth -->
+                <path id="rabbit-mouth" d="M 47,53 Q 50,55 53,53" stroke="#475569" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <!-- Cheeks -->
+                <circle cx="39" cy="51" r="2.5" fill="#fda4af" />
+                <circle cx="61" cy="51" r="2.5" fill="#fda4af" />
+            </svg>
+            <div id="bubble-text" class="bg-amber-50 text-amber-900 border border-amber-200 text-sm font-bold px-3 py-2 rounded-xl shadow-inner relative">
+                Bé tìm giúp thỏ túi có chữ <span class="text-rose-600 font-extrabold text-lg">e</span>, <span class="text-blue-600 font-extrabold text-lg">ê</span> nhé!
+                <!-- Mũi tên bong bóng thoại -->
+                <div class="absolute right-1/2 translate-x-1/2 bottom-[-8px] w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[8px] border-t-amber-50"></div>
+            </div>
+        </div>
+
+        <!-- Khung chứa 12 túi quà -->
+        <div id="game-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-4 w-full justify-center max-w-3xl px-2">
+            <!-- Các ô túi quà sẽ được điền bằng mã Javascript linh động phía dưới -->
+        </div>
+    </main>
+
+    <!-- Bảng thông báo/gợi ý dưới màn hình cho bé dễ xem -->
+    <div id="feedback-banner" class="w-full max-w-2xl bg-white/95 border-4 border-amber-400 rounded-2xl p-4 text-center z-10 shadow-lg min-h-[72px] flex items-center justify-center transform scale-100 transition-all duration-300">
+        <span id="feedback-text" class="text-xl md:text-2xl font-black text-amber-700">
+            🌟 Nhấp vào một túi quà bất kỳ để khám phá bí mật bên trong! 🌟
+        </span>
+    </div>
+
+    <!-- Nút bắt đầu lại nhanh chóng trên màn hình chính -->
+    <footer class="w-full max-w-4xl flex justify-center py-4 z-10">
+        <button onclick="resetGame()" class="bg-[#3b82f6] hover:bg-[#2563eb] hover:scale-105 active:scale-95 text-white font-black text-lg px-6 py-3 rounded-2xl border-b-4 border-[#1d4ed8] shadow-md transition-all duration-150 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17" />
+            </svg>
+            Bắt đầu lại
+        </button>
+    </footer>
+
+    <!-- Màn hình chiến thắng lung linh (Victory Screen) -->
+    <div id="victory-modal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-gradient-to-br from-[#fef08a] via-[#fbcfe8] to-[#93c5fd] rounded-[40px] border-8 border-yellow-300 p-8 md:p-12 text-center max-w-xl w-full shadow-[0_20px_0_0_#ca8a04] transform scale-90 opacity-0 transition-all duration-500" id="victory-card">
+            
+            <!-- Chú thỏ vui mừng vẫy cờ -->
+            <div class="flex justify-center mb-4">
+                <svg class="w-36 h-36 rabbit-bounce" viewBox="0 0 100 100">
+                    <ellipse cx="50" cy="65" rx="25" ry="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                    <!-- Tai vui mừng vẫy ngược -->
+                    <path d="M 32,44 C 20,20 36,15 38,42" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                    <path d="M 68,44 C 80,20 64,15 62,42" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                    <circle cx="50" cy="48" r="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+                    <!-- Mắt cười (nhắm híp mắt) -->
+                    <path d="M 40,46 Q 44,42 46,46" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M 54,46 Q 56,42 60,46" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <circle cx="38" cy="52" r="3" fill="#f43f5e" />
+                    <circle cx="62" cy="52" r="3" fill="#f43f5e" />
+                    <!-- Miệng cười to hạnh phúc -->
+                    <path d="M 46,55 Q 50,62 54,55 Z" fill="#f43f5e" stroke="#be123c" stroke-width="1.5" />
+                    <!-- Tay giơ cao -->
+                    <path d="M 28,62 Q 20,40 16,42" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M 72,62 Q 80,40 84,42" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <!-- Pháo hoa chữ cái cực chất -->
+            <h2 class="text-4xl md:text-5xl font-extrabold text-[#b91c1c] tracking-wide mb-2 animate-bounce">
+                BÉ THẬT GIỎI!
+            </h2>
+            <p class="text-lg md:text-xl font-bold text-slate-700 mb-8 leading-relaxed">
+                Bé đã xuất sắc hoàn thành cuộc thám hiểm và tìm thấy toàn bộ chữ cái <strong class="text-rose-500">e</strong> và <strong class="text-blue-500">ê</strong>! Chúc mừng nhà thám hiểm tí hon!
+            </p>
+
+            <button onclick="restartFromVictory()" class="bg-[#22c55e] hover:bg-[#16a34a] hover:scale-105 active:scale-95 text-white font-black text-2xl px-12 py-5 rounded-full border-b-8 border-[#15803d] shadow-lg transition-all duration-150">
+                CHƠI LẠI BÉ ƠI!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Sử dụng AudioContext của trình duyệt để tự động tổng hợp âm thanh chất lượng cao cho thiếu nhi
+        let audioCtx = null;
+        let isMuted = false;
+        let bgMelodyTimer = null;
+
+        // Khởi tạo AudioContext khi nhấp chơi
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // 1. Nhạc nền mầm non dễ thương (Melody) phát tuần hoàn, nhẹ nhàng bằng sóng Sin
+        function playKidsBackgroundMusic() {
+            if (isMuted) return;
+            initAudio();
+
+            // Danh sách các nốt nhạc đồ rê mi pha son la si đô (Pentatonic) dễ chịu cho bé
+            const notes = [
+                261.63, 293.66, 329.63, 392.00, 440.00, // C4, D4, E4, G4, A4
+                523.25, 587.33, 659.25, 783.99, 880.00  // C5, D5, E5, G5, A5
+            ];
+            // Đoạn nhạc đơn giản tạo cảm giác thư giãn thám hiểm
+            const melody = [2, 4, 5, 4, 2, 0, 1, 2, 4, 3, 2, 5, 7, 6, 5, 4];
+            let noteIndex = 0;
+
+            function playNote() {
+                if (isMuted || !audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'triangle'; // Âm thanh mềm mại, giống tiếng hộp âm nhạc (Music Box)
+                osc.frequency.setValueAtTime(notes[melody[noteIndex % melody.length]], audioCtx.currentTime);
+
+                // Độ lợi cực nhỏ tránh ồn ào ảnh hưởng tiếng của cô giáo giảng bài
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.9);
+
+                noteIndex++;
+                // Nhịp điệu thong thả, thích hợp cho bé
+                bgMelodyTimer = setTimeout(playNote, 500);
+            }
+
+            if (bgMelodyTimer) clearTimeout(bgMelodyTimer);
+            playNote();
+        }
+
+        // 2. Âm thanh xé giấy thực tế (Paper Rip Noise)
+        function playPaperRipSound() {
+            if (isMuted || !audioCtx) return;
+            initAudio();
+
+            const bufferSize = audioCtx.sampleRate * 0.25; // dài 0.25 giây
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            // Tạo tiếng ồn trắng (White noise) giả lập tiếng rách giấy
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const noiseNode = audioCtx.createBufferSource();
+            noiseNode.buffer = buffer;
+
+            // Bộ lọc thông dải (Bandpass Filter) dịch chuyển tần số tạo tiếng rách xoẹt sắc nét
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1000, audioCtx.currentTime);
+            filter.frequency.exponentialRampToValueAtTime(3500, audioCtx.currentTime + 0.2);
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+
+            noiseNode.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            noiseNode.start();
+        }
+
+        // 3. Âm thanh chọn ĐÚNG (Tưng bừng, tươi sáng)
+        function playCorrectSound() {
+            if (isMuted || !audioCtx) return;
+            initAudio();
+
+            // Gồm 3 nốt nhạc nối tiếp nhau tăng dần tạo niềm vui
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // Đô - Mi - Son - Đô (C5 - E5 - G5 - C6)
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.1);
+
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime + idx * 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.1 + 0.3);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(audioCtx.currentTime + idx * 0.1);
+                osc.stop(audioCtx.currentTime + idx * 0.1 + 0.3);
+            });
+        }
+
+        // 4. Âm thanh chọn SAI (Trầm nhẹ, dễ thương không gây sợ hãi)
+        function playWrongSound() {
+            if (isMuted || !audioCtx) return;
+            initAudio();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sawtooth'; // Âm hơi ù ù nhẹ
+            osc.frequency.setValueAtTime(220, audioCtx.currentTime); // Trầm (A3)
+            osc.frequency.linearRampToValueAtTime(130, audioCtx.currentTime + 0.35); // Đi xuống
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(400, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.35);
+        }
+
+        // 5. Âm thanh vỗ tay khi chiến thắng (Clapping Applause SFX)
+        function playVictorySound() {
+            if (isMuted || !audioCtx) return;
+            initAudio();
+
+            // Phát tiếng reo hò bằng nốt synth liên hoàn cùng tiếng bèm bép dễ thương
+            const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+            scale.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.12);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime + idx * 0.12);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.12 + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + idx * 0.12);
+                osc.stop(audioCtx.currentTime + idx * 0.12 + 0.25);
+            });
+        }
+
+        // Bật tắt âm thanh
+        function toggleAudio() {
+            isMuted = !isMuted;
+            const iconOn = document.getElementById('audio-icon-on');
+            const iconOff = document.getElementById('audio-icon-off');
+
+            if (isMuted) {
+                iconOn.classList.add('hidden');
+                iconOff.classList.remove('hidden');
+                if (bgMelodyTimer) clearTimeout(bgMelodyTimer);
+            } else {
+                iconOn.classList.remove('hidden');
+                iconOff.classList.add('hidden');
+                initAudio();
+                playKidsBackgroundMusic();
+            }
+        }
+    </script>
+
+    <script>
+        // Danh sách chữ cái mục tiêu
+        const TARGET_LETTERS = ['e', 'ê'];
+        
+        // Danh sách các chữ cái khác để gây nhiễu cho bé phân biệt (chữ dễ thương, rõ ràng)
+        const DECOY_LETTERS = ['a', 'b', 'c', 'd', 'g', 'h', 'i', 'o', 'u', 'm'];
+
+        let bagsData = [];
+        let totalTargets = 4; // Số lượng túi chứa e và ê
+        let foundCount = 0;
+        let isInputLocked = false; // Ngăn người chơi nhấp liên tục khi hoạt họa đang diễn ra
+
+        // Khởi động Game từ giao diện ban đầu
+        function startGame() {
+            initAudio();
+            document.getElementById('start-screen').classList.add('hidden');
+            playKidsBackgroundMusic();
+            resetGame();
+        }
+
+        // Tạo danh sách túi quà ngẫu nhiên
+        function generateBags() {
+            bagsData = [];
+            foundCount = 0;
+            updateScoreDisplay();
+
+            // Gom đủ chính xác 4 chữ cái mục tiêu (ví dụ 2 chữ 'e' và 2 chữ 'ê')
+            const targets = ['e', 'ê', 'e', 'ê'];
+            
+            // Lựa chọn ngẫu nhiên các chữ cái nhiễu khác nhau để làm đầy lưới 12 ô
+            const decoys = [];
+            const tempDecoys = [...DECOY_LETTERS];
+            // Xáo trộn chữ gây nhiễu
+            tempDecoys.sort(() => Math.random() - 0.5);
+            for (let i = 0; i < 8; i++) {
+                decoys.push(tempDecoys[i]);
+            }
+
+            // Gộp chung hai danh sách lại
+            const combinedList = [...targets, ...decoys];
+            // Xáo trộn ngẫu nhiên vị trí của 12 túi quà
+            combinedList.sort(() => Math.random() - 0.5);
+
+            // Gán dữ liệu cho từng túi quà tương ứng từ 1 đến 12
+            for (let i = 0; i < 12; i++) {
+                const letter = combinedList[i];
+                bagsData.push({
+                    id: i,
+                    number: i + 1,
+                    letter: letter,
+                    isTarget: TARGET_LETTERS.includes(letter),
+                    isOpened: false
+                });
+            }
+        }
+
+        // Tạo túi quà SVG dễ thương bằng code để đảm bảo tải cực nhanh và mượt mà
+        function renderGrid() {
+            const gridContainer = document.getElementById('game-grid');
+            gridContainer.innerHTML = '';
+
+            // Danh sách các tông màu túi tươi sáng ngẫu nhiên cho bé thích mắt
+            const bagColors = [
+                { main: '#f43f5e', border: '#be123c', ribbon: '#fef08a' }, // Đỏ hồng
+                { main: '#3b82f6', border: '#1d4ed8', ribbon: '#fde047' }, // Xanh lam
+                { main: '#eab308', border: '#a16207', ribbon: '#ec4899' }, // Vàng
+                { main: '#a855f7', border: '#6b21a8', ribbon: '#22c55e' }, // Tím
+                { main: '#06b6d4', border: '#0891b2', ribbon: '#f97316' }, // Xanh ngọc
+                { main: '#f97316', border: '#c2410c', ribbon: '#3b82f6' }  // Cam ấm
+            ];
+
+            bagsData.forEach((bag, idx) => {
+                const colors = bagColors[idx % bagColors.length];
+                
+                // Thùng chứa thẻ quà tặng
+                const card = document.createElement('div');
+                card.id = `bag-${bag.id}`;
+                card.className = "relative aspect-square cursor-pointer select-none transition-all duration-300 transform active:scale-95";
+                
+                // Thiết lập hành động click
+                card.setAttribute('onclick', `handleBagClick(${bag.id})`);
+
+                // Tạo cấu trúc túi quà: Gồm hai lớp: Lớp vỏ túi quà và lớp chữ cái ẩn phía sau
+                card.innerHTML = `
+                    <!-- Vỏ túi quà (Bên trên) -->
+                    <div id="bag-cover-${bag.id}" class="absolute inset-0 z-20 flex items-center justify-center transition-all duration-300">
+                        <!-- Nửa bên TRÁI vỏ túi -->
+                        <div id="tear-l-${bag.id}" class="absolute left-0 top-0 bottom-0 w-1/2 overflow-hidden origin-bottom-left">
+                            <svg class="w-[200%] h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <g transform="scale(1,1)">
+                                    <!-- Thân túi quà trái -->
+                                    <path d="M 50,15 L 20,22 Q 10,25 10,50 L 15,85 Q 16,92 25,92 L 50,92 Z" fill="${colors.main}" stroke="${colors.border}" stroke-width="4"/>
+                                    <!-- Ruy băng trái -->
+                                    <path d="M 50,15 L 30,20 Q 28,12 32,8 Z" fill="${colors.ribbon}" stroke="${colors.border}" stroke-width="2"/>
+                                    <circle cx="50" cy="18" r="8" fill="${colors.ribbon}" stroke="${colors.border}" stroke-width="2"/>
+                                </g>
+                            </svg>
+                        </div>
+                        
+                        <!-- Nửa bên PHẢI vỏ túi -->
+                        <div id="tear-r-${bag.id}" class="absolute right-0 top-0 bottom-0 w-1/2 overflow-hidden origin-bottom-right">
+                            <svg class="w-[200%] h-full -translate-x-1/2" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <g transform="scale(1,1)">
+                                    <!-- Thân túi quà phải -->
+                                    <path d="M 50,15 L 80,22 Q 90,25 90,50 L 85,85 Q 84,92 75,92 L 50,92 Z" fill="${colors.main}" stroke="${colors.border}" stroke-width="4"/>
+                                    <!-- Ruy băng phải -->
+                                    <path d="M 50,15 L 70,20 Q 72,12 68,8 Z" fill="${colors.ribbon}" stroke="${colors.border}" stroke-width="2"/>
+                                    <circle cx="50" cy="18" r="8" fill="${colors.ribbon}" stroke="${colors.border}" stroke-width="2"/>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Số túi quà ngộ nghĩnh hiển thị ở trung tâm -->
+                        <div id="bag-number-${bag.id}" class="absolute z-30 bg-white/95 text-amber-600 border-4 border-amber-400 font-black text-2xl md:text-3xl w-12 h-12 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-lg transform transition-all duration-300">
+                            ${bag.number}
+                        </div>
+                    </div>
+
+                    <!-- Khung Chữ cái bí mật (Phía dưới) -->
+                    <div id="letter-box-${bag.id}" class="absolute inset-0 z-10 bg-white rounded-3xl border-4 border-amber-300 flex flex-col items-center justify-center shadow-inner opacity-0 scale-50 overflow-hidden">
+                        <!-- Hình nền lấp lánh nhẹ của chữ cái -->
+                        <div class="absolute inset-1 bg-yellow-50/50 rounded-2xl border-2 border-dashed border-amber-200"></div>
+                        
+                        <!-- Chữ cái cực to, rõ nét -->
+                        <span id="letter-text-${bag.id}" class="z-10 font-black text-5xl md:text-6xl text-slate-800 drop-shadow select-none">
+                            ${bag.letter}
+                        </span>
+
+                        <!-- Ký hiệu ĐÚNG / SAI nhỏ ẩn hiện -->
+                        <div id="badge-${bag.id}" class="absolute bottom-2 right-2 z-20 w-8 h-8 rounded-full flex items-center justify-center opacity-0 transform scale-50 transition-all duration-300">
+                        </div>
+                    </div>
+                `;
+                gridContainer.appendChild(card);
+            });
+        }
+
+        // Cập nhật số điểm của bé trên giao diện
+        function updateScoreDisplay() {
+            const scoreEl = document.getElementById('score-counter');
+            scoreEl.innerText = `${foundCount} / ${totalTargets}`;
+        }
+
+        // Xử lý khi bé nhấp chọn một túi quà
+        function handleBagClick(id) {
+            if (isInputLocked) return;
+            
+            const bag = bagsData[id];
+            
+            // Nếu túi quà đã mở rồi, không làm gì cả
+            if (bag.isOpened) return;
+            
+            // Khóa nhấn tạm thời để các hoạt họa diễn ra mượt mà
+            isInputLocked = true;
+            bag.isOpened = true;
+
+            // 1. Kích hoạt hiệu ứng âm thanh xé giấy chân thực
+            playPaperRipSound();
+
+            // 2. Kích hoạt hiệu ứng xé giấy tách túi làm hai bên
+            const partLeft = document.getElementById(`tear-l-${id}`);
+            const partRight = document.getElementById(`tear-r-${id}`);
+            const numLabel = document.getElementById(`bag-number-${id}`);
+
+            partLeft.classList.add('tear-left');
+            partRight.classList.add('tear-right');
+            
+            // Làm mờ dần số hiệu
+            numLabel.style.transform = "scale(0) rotate(-180deg)";
+            numLabel.style.opacity = "0";
+
+            // 3. Hiện chữ cái sau 250ms khi túi rách
+            setTimeout(() => {
+                const letterBox = document.getElementById(`letter-box-${id}`);
+                const letterText = document.getElementById(`letter-text-${id}`);
+                const badge = document.getElementById(`badge-${id}`);
+
+                letterBox.style.opacity = "1";
+                letterBox.style.transform = "scale(1)";
+                letterBox.classList.add('reveal-anim');
+
+                // Đổi phông chữ và tô màu nổi bật cho chữ e, ê
+                if (bag.isTarget) {
+                    if (bag.letter === 'e') {
+                        letterText.className = "z-10 font-black text-6xl md:text-7xl text-rose-500 drop-shadow-lg scale-110";
+                    } else {
+                        letterText.className = "z-10 font-black text-6xl md:text-7xl text-blue-500 drop-shadow-lg scale-110";
+                    }
+
+                    // Thêm huy hiệu mặt cười xanh khi đúng
+                    badge.className = "absolute bottom-2 right-2 z-20 w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold text-lg scale-100 opacity-100";
+                    badge.innerHTML = "✓";
+                    
+                    // Xử lý bé chọn đúng chữ e / ê
+                    handleCorrectChoice(bag);
+                } else {
+                    // Chữ không phải e ê hiển thị màu xám trung tính cho bé biết sai
+                    letterText.className = "z-10 font-black text-5xl md:text-6xl text-slate-400 opacity-80";
+                    
+                    // Thêm huy hiệu nhân đỏ khi sai
+                    badge.className = "absolute bottom-2 right-2 z-20 w-8 h-8 bg-rose-400 text-white rounded-full flex items-center justify-center font-bold text-lg scale-100 opacity-100";
+                    badge.innerHTML = "✕";
+
+                    // Xử lý bé chọn sai
+                    handleIncorrectChoice(id);
+                }
+            }, 250);
+        }
+
+        // Bé chọn đúng chữ cái e hoặc ê
+        function handleCorrectChoice(bag) {
+            // Phát âm thanh chúc mừng vui tươi
+            playCorrectSound();
+
+            // Tăng số lượng tìm thấy
+            foundCount++;
+            updateScoreDisplay();
+
+            // Chú thỏ và biểu ngữ gửi lời chúc mừng bé
+            const bunnyEyes = document.getElementById('rabbit-eyes');
+            const bunnyMouth = document.getElementById('rabbit-mouth');
+            const feedbackText = document.getElementById('feedback-text');
+            const feedbackBanner = document.getElementById('feedback-banner');
+
+            // Cập nhật mắt chú thỏ cười híp hạnh phúc
+            bunnyEyes.innerHTML = `
+                <path d="M 40,46 Q 44,42 46,46" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M 54,46 Q 56,42 60,46" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            `;
+            bunnyMouth.setAttribute('d', 'M 46,54 Q 50,60 54,54 Z'); // Miệng cười to
+            bunnyMouth.setAttribute('fill', '#f43f5e');
+
+            // Cập nhật biểu ngữ khen ngợi sinh động
+            feedbackBanner.className = "w-full max-w-2xl bg-green-100 border-4 border-green-400 rounded-2xl p-4 text-center z-10 shadow-lg min-h-[72px] flex items-center justify-center transform scale-105 transition-all duration-300";
+            feedbackText.innerHTML = `🎉 Tuyệt vời! Bé đã tìm đúng chữ cái <strong class="text-3xl text-rose-600 px-1 font-black uppercase">${bag.letter}</strong> rồi! 🎉`;
+
+            // Tung hoa giấy nhiều màu lấp lánh để động viên bé bằng canvas-confetti
+            shootConfetti();
+
+            // Mở khóa bấm sau khi hiệu ứng kết thúc một chút
+            setTimeout(() => {
+                isInputLocked = false;
+                
+                // Khôi phục mặt thỏ về trạng thái thân thiện thường ngày
+                resetBunnyFace();
+                feedbackBanner.className = "w-full max-w-2xl bg-white/95 border-4 border-amber-400 rounded-2xl p-4 text-center z-10 shadow-lg min-h-[72px] flex items-center justify-center transform scale-100 transition-all duration-300";
+                
+                // Kiểm tra xem bé đã tìm đủ cả 4 chữ cái e/ê chưa
+                if (foundCount >= totalTargets) {
+                    triggerVictory();
+                } else {
+                    feedbackText.innerHTML = `🌟 Hãy tiếp tục tìm các túi chữ <span class="text-rose-600 font-extrabold text-2xl">e</span> và <span class="text-blue-600 font-extrabold text-2xl">ê</span> còn lại bé ơi! 🌟`;
+                }
+            }, 1800);
+        }
+
+        // Bé chọn nhầm chữ cái khác
+        function handleIncorrectChoice(id) {
+            // Phát âm thanh gợi ý nhẹ nhàng, không gây buồn cho bé
+            playWrongSound();
+
+            const card = document.getElementById(`bag-${id}`);
+            const feedbackBanner = document.getElementById('feedback-banner');
+            const feedbackText = document.getElementById('feedback-text');
+            const bunnyEyes = document.getElementById('rabbit-eyes');
+            const bunnyMouth = document.getElementById('rabbit-mouth');
+
+            // Rung lắc nhẹ hộp quà đã mở để kích thích giác quan bé
+            card.classList.add('shake-effect');
+
+            // Cập nhật mắt chú thỏ hơi băn khoăn (mắt tròn xoe) và miệng hơi méo dặn dò bé tìm tiếp
+            bunnyEyes.innerHTML = `
+                <circle cx="43" cy="46" r="3.5" fill="#1e293b"/>
+                <circle cx="57" cy="46" r="3.5" fill="#1e293b"/>
+            `;
+            bunnyMouth.setAttribute('d', 'M 47,56 Q 50,52 53,56'); // Miệng phẳng hơi lo lắng nhẹ
+            bunnyMouth.setAttribute('fill', 'none');
+
+            // Thay đổi màu sắc thông báo thành màu cam pastel cảnh báo nhẹ
+            feedbackBanner.className = "w-full max-w-2xl bg-orange-100 border-4 border-orange-400 rounded-2xl p-4 text-center z-10 shadow-lg min-h-[72px] flex items-center justify-center transform scale-95 transition-all duration-300";
+            feedbackText.innerHTML = `🧸 Túi này có chữ cái khác rồi. Bé hãy tìm lại nhé! 🧸`;
+
+            // Xóa hiệu ứng rung và khôi phục giao diện sau khi hoàn thành gợi ý
+            setTimeout(() => {
+                card.classList.remove('shake-effect');
+                resetBunnyFace();
+                feedbackBanner.className = "w-full max-w-2xl bg-white/95 border-4 border-amber-400 rounded-2xl p-4 text-center z-10 shadow-lg min-h-[72px] flex items-center justify-center transform scale-100 transition-all duration-300";
+                feedbackText.innerHTML = `🌟 Bé hãy tìm những túi quà có chữ <span class="text-rose-600 font-extrabold text-2xl">e</span>, <span class="text-blue-600 font-extrabold text-2xl">ê</span> tiếp nhé! 🌟`;
+                isInputLocked = false;
+            }, 1800);
+        }
+
+        // Trả lại khuôn mặt bình thường cho Thỏ dẫn đường
+        function resetBunnyFace() {
+            const bunnyEyes = document.getElementById('rabbit-eyes');
+            const bunnyMouth = document.getElementById('rabbit-mouth');
+            bunnyEyes.innerHTML = `
+                <circle cx="44" cy="45" r="2.5" fill="#1e293b"/>
+                <circle cx="56" cy="45" r="2.5" fill="#1e293b"/>
+            `;
+            bunnyMouth.setAttribute('d', 'M 47,53 Q 50,55 53,53');
+            bunnyMouth.setAttribute('fill', 'none');
+        }
+
+        // Hàm phát hoa giấy chúc mừng khi bé tìm đúng
+        function shootConfetti() {
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+
+        // Bé đã thắng cuộc!
+        function triggerVictory() {
+            playVictorySound();
+            
+            // Hiện hiệu ứng pháo hoa giấy rực rỡ dồn dập
+            const duration = 3 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 4,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 }
+                });
+                confetti({
+                    particleCount: 4,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 }
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            // Hiển thị màn hình ăn mừng chiến thắng hoành tráng
+            const victoryModal = document.getElementById('victory-modal');
+            const victoryCard = document.getElementById('victory-card');
+            
+            victoryModal.classList.remove('hidden');
+            setTimeout(() => {
+                victoryCard.classList.remove('scale-90', 'opacity-0');
+                victoryCard.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+
+        // Khởi động lại toàn bộ trò chơi mới cho trẻ
+        function resetGame() {
+            isInputLocked = false;
+            generateBags();
+            renderGrid();
+            resetBunnyFace();
+            document.getElementById('feedback-banner').className = "w-full max-w-2xl bg-white/95 border-4 border-amber-400 rounded-2xl p-4 text-center z-10 shadow-lg min-h-[72px] flex items-center justify-center transform scale-100 transition-all duration-300";
+            document.getElementById('feedback-text').innerHTML = `🌟 Nhấp vào một túi quà bất kỳ để khám phá chữ cái bên dưới nhé! 🌟`;
+        }
+
+        // Trở lại trò chơi từ màn hình chiến thắng
+        function restartFromVictory() {
+            const victoryModal = document.getElementById('victory-modal');
+            const victoryCard = document.getElementById('victory-card');
+            
+            victoryCard.classList.remove('scale-100', 'opacity-100');
+            victoryCard.classList.add('scale-90', 'opacity-0');
+            setTimeout(() => {
+                victoryModal.classList.add('hidden');
+                resetGame();
+            }, 300);
+        }
+    </script>
+</body>
+</html>
